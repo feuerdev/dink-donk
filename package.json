@@ -5,7 +5,8 @@
     "build": "node build.ts",
     "typecheck": "tsc",
     "test": "node --test test/*.test.ts",
-    "e2e": "npm run build && node --test e2e/*.test.ts"
+    "e2e": "npm run build && node --test e2e/*.test.ts",
+    "check": "npm run typecheck && npm test && npm run e2e"
   },
   "license": "MIT",
   "type": "module",
