@@ -14,6 +14,7 @@ license. See [LICENSE](LICENSE).
 |---|---|
 | Click the toolbar icon, or **Alt+Shift+D** | Turn the hand on or off in the current tab |
 | Click | Tap (nothing underneath gets clicked) |
+| Hold **Shift** while clicking | Click through to the page. The key can be changed in the options |
 | **Esc** | Turn the hand off |
 
 Reloading or leaving the page turns the hand off. The tap sound can be turned off in the

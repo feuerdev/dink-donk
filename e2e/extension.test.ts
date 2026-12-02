@@ -10,9 +10,12 @@ const fixture = `<!doctype html>
 <style>html, body { margin: 0; height: 100%; background: rgb(0, 160, 0); } button { position: absolute; left: 600px; top: 400px; width: 120px; height: 40px; }</style>
 <button id="target">Click me</button>
 <button id="capture" style="left: 10px; top: 10px">Capture</button>
+<input id="field" style="position: absolute; left: 600px; top: 600px">
 <script>
-  window.clicks = { button: 0, document: 0 };
-  document.getElementById('target').addEventListener('click', () => window.clicks.button++);
+  window.clicks = { button: 0, document: 0, shift: false };
+  window.spaces = 0;
+  document.getElementById('target').addEventListener('click', event => { window.clicks.button++; window.clicks.shift = event.shiftKey; });
+  document.addEventListener('keydown', event => { if (event.code === 'Space') window.spaces++; });
   document.addEventListener('click', () => window.clicks.document++);
   document.getElementById('capture').addEventListener('click', async event => {
     event.stopPropagation();
@@ -61,12 +64,22 @@ function badge() {
   }, page.url());
 }
 
+async function expectBadge(text: string) {
+  const deadline = Date.now() + 2000;
+  let actual = await badge();
+  while (actual !== text && Date.now() < deadline) {
+    await page.waitForTimeout(25);
+    actual = await badge();
+  }
+  assert.equal(actual, text);
+}
+
 function overlayShown() {
   return page.evaluate(() => document.querySelector('dink-donk') !== null);
 }
 
 function clicks() {
-  return page.evaluate(() => (window as unknown as { clicks: { button: number; document: number } }).clicks);
+  return page.evaluate(() => (window as unknown as { clicks: { button: number; document: number; shift: boolean } }).clicks);
 }
 
 async function grabFrame() {
@@ -125,7 +138,7 @@ test('a click only taps: neither the button nor the page receives it', async () 
   await page.mouse.click(660, 420);
   await page.mouse.dblclick(660, 420);
   await page.mouse.click(660, 420, { button: 'right' });
-  assert.deepEqual(await clicks(), { button: 0, document: 0 });
+  assert.deepEqual(await clicks(), { button: 0, document: 0, shift: false });
 });
 
 test('Esc turns the hand off, clears the badge and clicks reach the page again', async () => {
@@ -164,5 +177,68 @@ test('the options page turns the tap sound off and on', async () => {
   assert.deepEqual(await worker.evaluate(() => chrome.storage.sync.get('sound')), { sound: false });
   await sound.check();
   assert.deepEqual(await worker.evaluate(() => chrome.storage.sync.get('sound')), { sound: true });
+  await options.close();
+});
+
+async function turnOn() {
+  await clickToolbarIcon();
+  await page.waitForFunction(() => document.querySelector('dink-donk') !== null);
+}
+
+async function setHoldKey(key: string) {
+  await worker.evaluate(key => chrome.storage.sync.set({ holdKey: key }), key);
+  await page.waitForTimeout(300);
+}
+
+test('holding Shift lets clicks through and the badge says THRU', async () => {
+  await page.reload();
+  await turnOn();
+  await page.keyboard.down('Shift');
+  await page.mouse.move(660, 420);
+  await expectBadge('THRU');
+  await page.mouse.click(660, 420);
+  assert.equal((await clicks()).button, 1);
+  await page.keyboard.up('Shift');
+  await page.mouse.move(661, 421);
+  await expectBadge('ON');
+  await page.mouse.click(660, 420);
+  assert.equal((await clicks()).button, 1);
+});
+
+test('losing window focus drops back to tap mode', async () => {
+  await page.keyboard.down('Shift');
+  await expectBadge('THRU');
+  await page.evaluate(() => window.dispatchEvent(new Event('blur')));
+  await expectBadge('ON');
+  await page.keyboard.up('Shift');
+});
+
+test('with Space as the hold key, clicks pass through without a modifier and Space never reaches the page', async () => {
+  await setHoldKey('Space');
+  await page.keyboard.down('Space');
+  await expectBadge('THRU');
+  await page.mouse.click(660, 420);
+  await page.keyboard.up('Space');
+  assert.deepEqual(await clicks(), { button: 2, document: 2, shift: false });
+  assert.equal(await page.evaluate(() => (window as unknown as { spaces: number }).spaces), 0);
+  await expectBadge('ON');
+});
+
+test('with Space as the hold key, Space still types in a text field', async () => {
+  await page.focus('#field');
+  await page.keyboard.type('a b');
+  assert.equal(await page.inputValue('#field'), 'a b');
+  await expectBadge('ON');
+  await setHoldKey('Shift');
+  await page.keyboard.press('Escape');
+});
+
+test('the options page saves the hold key', async () => {
+  const options = await context.newPage();
+  await options.goto(`chrome-extension://${new URL(worker.url()).host}/options.html`);
+  await options.waitForFunction(() => (document.getElementById('hold-key') as HTMLSelectElement).value === 'Shift');
+  await options.selectOption('#hold-key', 'Alt');
+  assert.deepEqual(await worker.evaluate(() => chrome.storage.sync.get('holdKey')), { holdKey: 'Alt' });
+  await options.selectOption('#hold-key', 'Shift');
   await options.close();
 });

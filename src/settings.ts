@@ -1,8 +1,12 @@
+export const holdKeys = ['Shift', 'Alt', 'Meta', 'Space'] as const;
+export type HoldKey = (typeof holdKeys)[number];
+
 export interface Settings {
   sound: boolean;
+  holdKey: HoldKey;
 }
 
-const defaults: Settings = { sound: true };
+const defaults: Settings = { sound: true, holdKey: 'Shift' };
 
 export async function loadSettings(): Promise<Settings> {
   return (await chrome.storage.sync.get(defaults)) as Settings;
@@ -20,6 +24,9 @@ export function onSettingsChanged(listener: (changes: Partial<Settings>) => void
     const next: Partial<Settings> = {};
     if ('sound' in changes) {
       next.sound = changes.sound.newValue as boolean;
+    }
+    if ('holdKey' in changes) {
+      next.holdKey = changes.holdKey.newValue as HoldKey;
     }
     listener(next);
   };

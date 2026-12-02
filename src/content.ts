@@ -1,7 +1,7 @@
 import glovePng from '../assets/glove.png';
 import { aim, follow, glove, gripFollowPerFrame, gripTarget, pressReleasePerFrame, type Point } from './arm.ts';
-import type { PointerState } from './messages.ts';
-import { loadSettings, onSettingsChanged } from './settings.ts';
+import type { Mode, PointerState } from './messages.ts';
+import { type HoldKey, loadSettings, onSettingsChanged } from './settings.ts';
 import { createTapSound } from './sound.ts';
 
 declare global {
@@ -23,10 +23,24 @@ const hostStyle: Record<string, string> = {
   'z-index': '2147483647',
 };
 
-const blockedEvents = ['mousedown', 'mouseup', 'click', 'dblclick', 'auxclick', 'contextmenu', 'pointerup'];
+const blockedEvents = ['pointerdown', 'mousedown', 'mouseup', 'click', 'dblclick', 'auxclick', 'contextmenu', 'pointerup'];
 
-function report(on: boolean) {
-  const message: PointerState = { type: 'pointer-state', on };
+const modifierHeld: Record<Exclude<HoldKey, 'Space'>, (event: MouseEvent | KeyboardEvent) => boolean> = {
+  Shift: event => event.shiftKey,
+  Alt: event => event.altKey,
+  Meta: event => event.metaKey,
+};
+
+function isTyping(event: Event): boolean {
+  const target = event.composedPath()[0];
+  if (target instanceof HTMLTextAreaElement || (target instanceof HTMLElement && target.isContentEditable)) {
+    return true;
+  }
+  return target instanceof HTMLInputElement && !['button', 'checkbox', 'radio', 'range', 'color', 'file', 'image', 'reset', 'submit'].includes(target.type);
+}
+
+function report(mode: Mode) {
+  const message: PointerState = { type: 'pointer-state', mode };
   chrome.runtime.sendMessage(message).catch(() => {});
 }
 
@@ -39,12 +53,18 @@ function createToggle(): () => void {
     const { signal } = controller;
     const sound = createTapSound();
     let soundOn = true;
+    let holdKey: HoldKey = 'Shift';
     loadSettings().then(settings => {
       soundOn = settings.sound;
+      holdKey = settings.holdKey;
     });
     const stopWatchingSettings = onSettingsChanged(changes => {
       if (changes.sound !== undefined) {
         soundOn = changes.sound;
+      }
+      if (changes.holdKey !== undefined) {
+        holdKey = changes.holdKey;
+        setThrough(false);
       }
     });
 
@@ -69,6 +89,22 @@ function createToggle(): () => void {
     let width = 0;
     let height = 0;
     let ratio = 1;
+    let through = false;
+
+    function setThrough(next: boolean) {
+      if (next === through) {
+        return;
+      }
+      through = next;
+      host.style.setProperty('pointer-events', through ? 'none' : 'auto', 'important');
+      report(through ? 'through' : 'tap');
+    }
+
+    function followModifier(event: MouseEvent | KeyboardEvent) {
+      if (holdKey !== 'Space') {
+        setThrough(modifierHeld[holdKey](event));
+      }
+    }
 
     function resize() {
       width = window.innerWidth;
@@ -144,8 +180,8 @@ function createToggle(): () => void {
     for (const type of blockedEvents) {
       host.addEventListener(type, block, { signal });
     }
-    host.addEventListener('pointerdown', event => {
-      block(event);
+    window.addEventListener('pointerdown', event => {
+      followModifier(event);
       if (event.button !== 0) {
         return;
       }
@@ -156,21 +192,40 @@ function createToggle(): () => void {
       if (soundOn) {
         sound.play();
       }
-    }, { signal });
+    }, { signal, capture: true });
     window.addEventListener('pointerup', event => {
       if (event.button === 0) {
         held = false;
       }
     }, { signal, capture: true });
     window.addEventListener('pointermove', event => {
+      followModifier(event);
       cursor = { x: event.clientX, y: event.clientY };
       dirty = true;
     }, { signal, capture: true, passive: true });
     window.addEventListener('keydown', event => {
       if (event.key === 'Escape') {
         stop?.();
+        return;
       }
+      if (holdKey === 'Space' && event.code === 'Space' && !isTyping(event)) {
+        event.preventDefault();
+        event.stopImmediatePropagation();
+        setThrough(true);
+        return;
+      }
+      followModifier(event);
     }, { signal, capture: true });
+    window.addEventListener('keyup', event => {
+      if (holdKey === 'Space' && event.code === 'Space' && !isTyping(event)) {
+        event.preventDefault();
+        event.stopImmediatePropagation();
+        setThrough(false);
+        return;
+      }
+      followModifier(event);
+    }, { signal, capture: true });
+    window.addEventListener('blur', () => setThrough(false), { signal });
     window.addEventListener('resize', resize, { signal });
     window.addEventListener('pagehide', () => stop?.(), { signal });
     document.addEventListener('fullscreenchange', () => {
@@ -184,7 +239,7 @@ function createToggle(): () => void {
     });
     resize();
     frameRequest = requestAnimationFrame(frame);
-    report(true);
+    report('tap');
 
     return () => {
       controller.abort();
@@ -192,7 +247,7 @@ function createToggle(): () => void {
       cancelAnimationFrame(frameRequest);
       sound.close();
       host.remove();
-      report(false);
+      report('off');
     };
   }
 

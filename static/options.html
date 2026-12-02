@@ -2,8 +2,17 @@
 <meta charset="utf-8">
 <title>Dink Donk</title>
 <style>
-  body { font: 14px/1.4 system-ui, sans-serif; margin: 16px; min-width: 280px; }
+  body { font: 14px/1.4 system-ui, sans-serif; margin: 16px; min-width: 280px; display: grid; gap: 12px; }
   label { display: flex; gap: 8px; align-items: center; }
 </style>
 <label><input type="checkbox" id="sound"> Play a sound on tap</label>
+<label>
+  Hold to click through
+  <select id="hold-key">
+    <option value="Shift">Shift</option>
+    <option value="Alt">Option / Alt</option>
+    <option value="Meta">Cmd / Win</option>
+    <option value="Space">Space</option>
+  </select>
+</label>
 <script src="options.js"></script>
