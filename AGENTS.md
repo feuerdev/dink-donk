@@ -21,7 +21,7 @@ The PR description has a Verification section: the head commit, each command wit
 ## Behaviour
 
 - The toolbar action injects the content script on demand (`activeTab` and `scripting`, no host permissions). A full page load turns the hand off. Same-document navigation keeps it on.
-- While the hand is on, a click only taps. Holding the hold key from the options (Shift by default) lets clicks through.
+- While the hand is on, a click only taps. Holding the hold key from the options (Space by default) lets clicks through.
 - Known limits: nested scroll areas don't scroll under the overlay, the hand stops following over cross-origin iframes while clicks go through, and two native modals that were opened in reverse DOM order before the hand was turned on can put the overlay in the inert one.
 
 ## Releases

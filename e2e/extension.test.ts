@@ -177,6 +177,14 @@ test('reloading the page turns the hand off and clears the badge', async () => {
   assert.equal(await badge(), '');
 });
 
+test('a fresh install has Space as the hold key on the options page', async () => {
+  const options = await context.newPage();
+  await options.goto(`chrome-extension://${new URL(worker.url()).host}/options.html`);
+  assert.deepEqual(await worker.evaluate(() => chrome.storage.sync.get('holdKey')), {});
+  await options.waitForFunction(() => (document.getElementById('hold-key') as HTMLSelectElement).value === 'Space');
+  await options.close();
+});
+
 test('the options page turns the tap sound off and on', async () => {
   const options = await context.newPage();
   await options.goto(`chrome-extension://${new URL(worker.url()).host}/options.html`);
@@ -199,7 +207,28 @@ async function setHoldKey(key: string) {
   await page.waitForTimeout(300);
 }
 
-test('holding Shift lets clicks through and the badge says THRU', async () => {
+test('Space is the hold key out of the box: clicks pass through without a modifier and Space never reaches the page', async () => {
+  await page.reload();
+  await turnOn();
+  await page.keyboard.down('Space');
+  await expectBadge('THRU');
+  await page.mouse.click(660, 420);
+  await page.keyboard.up('Space');
+  assert.deepEqual(await clicks(), { button: 1, document: 1, shift: false });
+  assert.equal(await page.evaluate(() => (window as unknown as { spaces: number }).spaces), 0);
+  await expectBadge('ON');
+});
+
+test('with Space as the hold key, Space still types in a text field', async () => {
+  await page.focus('#field');
+  await page.keyboard.type('a b');
+  assert.equal(await page.inputValue('#field'), 'a b');
+  await expectBadge('ON');
+  await page.keyboard.press('Escape');
+});
+
+test('with Shift as the hold key, holding Shift lets clicks through and the badge says THRU', async () => {
+  await setHoldKey('Shift');
   await page.reload();
   await turnOn();
   await page.keyboard.down('Shift');
@@ -220,40 +249,21 @@ test('losing window focus drops back to tap mode', async () => {
   await page.evaluate(() => window.dispatchEvent(new Event('blur')));
   await expectBadge('ON');
   await page.keyboard.up('Shift');
-});
-
-test('with Space as the hold key, clicks pass through without a modifier and Space never reaches the page', async () => {
-  await setHoldKey('Space');
-  await page.keyboard.down('Space');
-  await expectBadge('THRU');
-  await page.mouse.click(660, 420);
-  await page.keyboard.up('Space');
-  assert.deepEqual(await clicks(), { button: 2, document: 2, shift: false });
-  assert.equal(await page.evaluate(() => (window as unknown as { spaces: number }).spaces), 0);
-  await expectBadge('ON');
-});
-
-test('with Space as the hold key, Space still types in a text field', async () => {
-  await page.focus('#field');
-  await page.keyboard.type('a b');
-  assert.equal(await page.inputValue('#field'), 'a b');
-  await expectBadge('ON');
-  await setHoldKey('Shift');
   await page.keyboard.press('Escape');
+  await setHoldKey('Space');
 });
 
 test('the options page saves the hold key', async () => {
   const options = await context.newPage();
   await options.goto(`chrome-extension://${new URL(worker.url()).host}/options.html`);
-  await options.waitForFunction(() => (document.getElementById('hold-key') as HTMLSelectElement).value === 'Shift');
+  await options.waitForFunction(() => (document.getElementById('hold-key') as HTMLSelectElement).value === 'Space');
   await options.selectOption('#hold-key', 'Alt');
   assert.deepEqual(await worker.evaluate(() => chrome.storage.sync.get('holdKey')), { holdKey: 'Alt' });
-  await options.selectOption('#hold-key', 'Shift');
+  await options.selectOption('#hold-key', 'Space');
   await options.close();
 });
 
 test('releasing Space after clicking into a text field drops back to tap mode', async () => {
-  await setHoldKey('Space');
   await page.evaluate(() => (document.activeElement as HTMLElement).blur());
   await turnOn();
   await page.keyboard.down('Space');
@@ -263,7 +273,6 @@ test('releasing Space after clicking into a text field drops back to tap mode', 
   await page.keyboard.up('Space');
   await expectBadge('ON');
   await page.keyboard.press('Escape');
-  await setHoldKey('Shift');
 });
 
 test('the hand stays on top of a modal dialog and taps never reach it', async () => {
