@@ -38,3 +38,10 @@ test('the fingertip reaches the bottom-right corner of a narrow viewport', () =>
   const tip = tipOf(pose, glove);
   assert.ok(Math.hypot(tip.x - cursor.x, tip.y - cursor.y) < 0.5, `tip ${JSON.stringify(tip)}`);
 });
+
+test('the fingertip reaches the bottom edge right above the grip', () => {
+  const cursor = { x: 639, y: 1199 };
+  const pose = aim(cursor, gripTarget(cursor.x, 640), 1200, 0, glove);
+  const tip = tipOf(pose, glove);
+  assert.ok(Math.hypot(tip.x - cursor.x, tip.y - cursor.y) < 0.5, `tip ${JSON.stringify(tip)}`);
+});

@@ -90,9 +90,11 @@ function createToggle(): () => void {
     let through = false;
     let spaceHeld = false;
 
+    let modals = Array.from(document.querySelectorAll('dialog:modal'));
+
     function restack() {
-      const modals = document.querySelectorAll('dialog:modal');
-      const parent = modals[modals.length - 1] ?? document.documentElement;
+      modals = modals.filter(modal => modal.isConnected && modal.matches(':modal'));
+      const parent = modals.at(-1) ?? document.documentElement;
       if (host.parentElement === parent && host.matches(':popover-open')) {
         return;
       }
@@ -182,10 +184,11 @@ function createToggle(): () => void {
       if (cursor) {
         const target = gripTarget(cursor.x, width);
         gripX = gripX === null ? target : follow(gripX, target, gripFollowPerFrame, elapsed);
-        if (!held) {
+        if (!held && press > 0) {
           press = press < 0.002 ? 0 : follow(press, 0, pressReleasePerFrame, elapsed);
+          dirty = true;
         }
-        if (dirty || press > 0 || Math.abs(target - gripX) > 0.3) {
+        if (dirty || Math.abs(target - gripX) > 0.3) {
           draw();
           dirty = false;
         }
@@ -206,6 +209,11 @@ function createToggle(): () => void {
         sound.play();
       }
     }, { signal, capture: true });
+    window.addEventListener('pointerup', event => {
+      if (event.button === 0) {
+        held = false;
+      }
+    }, { signal, capture: true });
     const block = (event: Event) => {
       if (event.target === host) {
         event.preventDefault();
@@ -215,11 +223,6 @@ function createToggle(): () => void {
     for (const type of blockedEvents) {
       window.addEventListener(type, block, { signal, capture: true });
     }
-    window.addEventListener('pointerup', event => {
-      if (event.button === 0) {
-        held = false;
-      }
-    }, { signal, capture: true });
     window.addEventListener('pointermove', event => {
       followModifier(event);
       cursor = { x: event.clientX, y: event.clientY };
@@ -255,7 +258,14 @@ function createToggle(): () => void {
       host.hidePopover();
       restack();
     }, { signal });
-    const dialogs = new MutationObserver(restack);
+    const dialogs = new MutationObserver(records => {
+      for (const { target } of records) {
+        if (target instanceof HTMLDialogElement && target.matches(':modal') && !modals.includes(target)) {
+          modals.push(target);
+        }
+      }
+      restack();
+    });
     dialogs.observe(document.documentElement, { subtree: true, attributeFilter: ['open'] });
 
     handImage.then(bitmap => {

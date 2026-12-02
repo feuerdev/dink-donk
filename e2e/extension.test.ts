@@ -12,6 +12,7 @@ const fixture = `<!doctype html>
 <button id="capture" style="left: 10px; top: 10px">Capture</button>
 <input id="field" style="position: absolute; left: 600px; top: 600px">
 <dialog id="modal"><button id="inside">Inside</button></dialog>
+<dialog id="second"><button id="second-inside">Second</button></dialog>
 <script>
   window.clicks = { button: 0, document: 0, shift: false };
   window.spaces = 0;
@@ -19,6 +20,7 @@ const fixture = `<!doctype html>
   window.insideClicks = 0;
   document.addEventListener('pointerdown', () => window.captured++, true);
   document.getElementById('inside').addEventListener('click', () => window.insideClicks++);
+  document.getElementById('second-inside').addEventListener('click', () => window.insideClicks++);
   document.getElementById('target').addEventListener('click', event => { window.clicks.button++; window.clicks.shift = event.shiftKey; });
   document.addEventListener('keydown', event => { if (event.code === 'Space') window.spaces++; });
   document.addEventListener('click', () => window.clicks.document++);
@@ -277,5 +279,36 @@ test('the hand stays on top of a modal dialog and taps never reach it', async ()
   assert.equal(await page.evaluate(([x, y]) => document.elementFromPoint(x, y)?.localName, [x, y]), 'dink-donk');
   await page.evaluate(() => (document.getElementById('modal') as HTMLDialogElement).close());
   assert.equal(await page.evaluate(() => document.elementFromPoint(660, 420)?.localName), 'dink-donk');
+  await page.keyboard.press('Escape');
+});
+
+test('the hand rises again after a tap', async () => {
+  await page.reload();
+  await turnOn();
+  await page.mouse.move(500, 300);
+  await page.waitForTimeout(1500);
+  const region = { x: 300, y: 250, width: 500, height: 550 };
+  const rest = await page.screenshot({ clip: region });
+  await page.mouse.down();
+  await page.waitForTimeout(300);
+  const pressed = await page.screenshot({ clip: region });
+  await page.mouse.up();
+  await page.waitForTimeout(1000);
+  const after = await page.screenshot({ clip: region });
+  assert.ok(!pressed.equals(rest), 'the hand did not dip on the tap');
+  assert.ok(after.equals(rest), 'the hand did not return to its rest position');
+  await page.keyboard.press('Escape');
+});
+
+test('with two modals open, the hand sits in the one opened last', async () => {
+  await page.reload();
+  await turnOn();
+  await page.evaluate(() => {
+    (document.getElementById('second') as HTMLDialogElement).showModal();
+    (document.getElementById('modal') as HTMLDialogElement).showModal();
+  });
+  const box = (await page.locator('#inside').boundingBox())!;
+  await page.mouse.click(box.x + box.width / 2, box.y + box.height / 2);
+  assert.equal(await page.evaluate(() => (window as unknown as { insideClicks: number }).insideClicks), 0);
   await page.keyboard.press('Escape');
 });

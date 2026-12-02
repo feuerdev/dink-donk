@@ -45,13 +45,13 @@ export function follow(current: number, target: number, perFrame: number, elapse
 }
 
 export function aim(cursor: Point, gripX: number, viewportHeight: number, press: number, hand: HandImage): Pose {
-  const grip = { x: gripX, y: viewportHeight * (1 + gripDepthFraction) };
-  const reach = Math.hypot(cursor.x - grip.x, cursor.y - grip.y);
-  const aimAngle = Math.atan2(cursor.y - grip.y, cursor.x - grip.x);
-
   const handHeight = handFraction * viewportHeight * (1 - pressShrink * press);
   const scale = handHeight / (hand.wrist.y - hand.tip.y);
   const tipSide = (hand.tip.x - hand.wrist.x) * scale;
+
+  const grip = { x: gripX, y: Math.max(viewportHeight * (1 + gripDepthFraction), cursor.y + Math.hypot(handHeight, tipSide)) };
+  const reach = Math.hypot(cursor.x - grip.x, cursor.y - grip.y);
+  const aimAngle = Math.atan2(cursor.y - grip.y, cursor.x - grip.x);
 
   const along = Math.sqrt(Math.max(0, reach * reach - tipSide * tipSide));
   const rodLength = Math.max(0, along - handHeight);
