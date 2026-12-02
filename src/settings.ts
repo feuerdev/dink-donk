@@ -6,7 +6,7 @@ export interface Settings {
   holdKey: HoldKey;
 }
 
-const defaults: Settings = { sound: true, holdKey: 'Shift' };
+const defaults: Settings = { sound: true, holdKey: 'Space' };
 
 export async function loadSettings(): Promise<Settings> {
   return (await chrome.storage.sync.get(defaults)) as Settings;
