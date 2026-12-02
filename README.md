@@ -8,6 +8,10 @@ watching the tab sees it.
 The hand, its motion and its geometry come from TinyHand by Kamran Ahmed, under the MIT
 license. See [LICENSE](LICENSE).
 
+## Install
+
+Download `dink-donk-<version>.zip` from the [latest release](https://github.com/feuerdev/dink-donk/releases/latest) and unzip it. Open `chrome://extensions`, turn on Developer mode, click **Load unpacked** and choose the unzipped folder.
+
 ## Use
 
 | | |
