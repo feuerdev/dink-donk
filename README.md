@@ -28,6 +28,7 @@ npm run build      # writes the extension to dist/
 npm run typecheck
 npm test           # arm geometry
 npm run e2e        # loads dist/ in Chromium and checks it through a real tab capture
+npm run check      # all of the above
 ```
 
 Load `dist/` with **Load unpacked** on `chrome://extensions` (Developer mode on).

@@ -1,0 +1,25 @@
+# Dink Donk
+
+A Chrome extension that draws a pointing hand on a stick inside the page, so it shows up when you share a single Chrome tab. The hand image, its motion and the geometry in [src/arm.ts](src/arm.ts) come from [TinyHand](https://github.com/nilbuild/tinyhand) under MIT, see [LICENSE](LICENSE).
+
+There is no CI. The agent that implements a change verifies it before its PR is ready.
+
+## Verification
+
+| Change                                | Run                                             |
+| ------------------------------------- | ----------------------------------------------- |
+| Any code                              | `npm run check`                                 |
+| Anything the presenter or viewer sees | also load `dist/` unpacked and try it in Chrome |
+| Only Markdown                         | nothing                                         |
+
+`npm run check` runs the typecheck, the geometry tests and the browser tests. The browser tests load `dist/` into Playwright's Chromium, click the real toolbar action through CDP `Extensions.triggerAction`, and check the hand in a real tab-capture frame. Install that browser once with `npx playwright install chromium`.
+
+Compare screenshots and other Buffers with `a.equals(b)` and a short message. When `assert.deepEqual` fails on two screenshots, Node diffs them and can use more than 10 GB of memory.
+
+The PR description has a Verification section: the head commit, each command with its result, and what you tried in Chrome.
+
+## Behaviour
+
+- The toolbar action injects the content script on demand (`activeTab` and `scripting`, no host permissions). A full page load turns the hand off. Same-document navigation keeps it on.
+- While the hand is on, a click only taps. Holding the hold key from the options (Shift by default) lets clicks through.
+- Known limits: nested scroll areas don't scroll under the overlay, the hand stops following over cross-origin iframes while clicks go through, and two native modals that were opened in reverse DOM order before the hand was turned on can put the overlay in the inert one.
