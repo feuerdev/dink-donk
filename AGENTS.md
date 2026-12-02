@@ -2,7 +2,7 @@
 
 A Chrome extension that draws a pointing hand on a stick inside the page, so it shows up when you share a single Chrome tab. The hand image, its motion and the geometry in [src/arm.ts](src/arm.ts) come from [TinyHand](https://github.com/nilbuild/tinyhand) under MIT, see [LICENSE](LICENSE).
 
-There is no CI. The agent that implements a change verifies it before its PR is ready.
+PRs have no CI. The agent that implements a change verifies it before its PR is ready.
 
 ## Verification
 
@@ -23,3 +23,7 @@ The PR description has a Verification section: the head commit, each command wit
 - The toolbar action injects the content script on demand (`activeTab` and `scripting`, no host permissions). A full page load turns the hand off. Same-document navigation keeps it on.
 - While the hand is on, a click only taps. Holding the hold key from the options (Shift by default) lets clicks through.
 - Known limits: nested scroll areas don't scroll under the overlay, the hand stops following over cross-origin iframes while clicks go through, and two native modals that were opened in reverse DOM order before the hand was turned on can put the overlay in the inert one.
+
+## Releases
+
+A push to `main` that changes the `version` in [static/manifest.json](static/manifest.json) runs `npm run check` in GitHub Actions and publishes a release `v<version>` with the zip to load unpacked. To release, bump the version in a PR and merge it. A version that already has a release is skipped.
