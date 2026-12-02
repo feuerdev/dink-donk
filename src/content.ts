@@ -53,7 +53,7 @@ function createToggle(): () => void {
     const { signal } = controller;
     const sound = createTapSound();
     let soundOn = true;
-    let holdKey: HoldKey = 'Space';
+    let holdKey: HoldKey | null = null;
     loadSettings().then(settings => {
       soundOn = settings.sound;
       holdKey = settings.holdKey;
@@ -120,7 +120,7 @@ function createToggle(): () => void {
     }
 
     function followModifier(event: MouseEvent | KeyboardEvent) {
-      if (holdKey !== 'Space') {
+      if (holdKey !== null && holdKey !== 'Space') {
         setThrough(modifierHeld[holdKey](event));
       }
     }
