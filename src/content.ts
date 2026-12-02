@@ -1,0 +1,214 @@
+import glovePng from '../assets/glove.png';
+import { aim, follow, glove, gripFollowPerFrame, gripTarget, pressReleasePerFrame, type Point } from './arm.ts';
+import type { PointerState } from './messages.ts';
+import { loadSettings, onSettingsChanged } from './settings.ts';
+import { createTapSound } from './sound.ts';
+
+declare global {
+  var dinkDonkToggle: (() => void) | undefined;
+}
+
+const hostStyle: Record<string, string> = {
+  position: 'fixed',
+  inset: '0',
+  width: '100vw',
+  height: '100vh',
+  margin: '0',
+  padding: '0',
+  border: '0',
+  background: 'transparent',
+  overflow: 'hidden',
+  cursor: 'none',
+  'pointer-events': 'auto',
+  'z-index': '2147483647',
+};
+
+const blockedEvents = ['mousedown', 'mouseup', 'click', 'dblclick', 'auxclick', 'contextmenu', 'pointerup'];
+
+function report(on: boolean) {
+  const message: PointerState = { type: 'pointer-state', on };
+  chrome.runtime.sendMessage(message).catch(() => {});
+}
+
+function createToggle(): () => void {
+  const handImage = createImageBitmap(new Blob([glovePng as Uint8Array<ArrayBuffer>], { type: 'image/png' }));
+  let stop: (() => void) | null = null;
+
+  function start(): () => void {
+    const controller = new AbortController();
+    const { signal } = controller;
+    const sound = createTapSound();
+    let soundOn = true;
+    loadSettings().then(settings => {
+      soundOn = settings.sound;
+    });
+    const stopWatchingSettings = onSettingsChanged(changes => {
+      if (changes.sound !== undefined) {
+        soundOn = changes.sound;
+      }
+    });
+
+    const host = document.createElement('dink-donk');
+    host.setAttribute('popover', 'manual');
+    for (const [property, value] of Object.entries(hostStyle)) {
+      host.style.setProperty(property, value, 'important');
+    }
+    const canvas = document.createElement('canvas');
+    canvas.style.cssText = 'display: block; width: 100%; height: 100%;';
+    host.attachShadow({ mode: 'closed' }).append(canvas);
+    document.documentElement.append(host);
+    host.showPopover();
+    const context = canvas.getContext('2d')!;
+
+    let image: ImageBitmap | null = null;
+    let cursor: Point | null = null;
+    let gripX: number | null = null;
+    let press = 0;
+    let held = false;
+    let dirty = true;
+    let width = 0;
+    let height = 0;
+    let ratio = 1;
+
+    function resize() {
+      width = window.innerWidth;
+      height = window.innerHeight;
+      ratio = window.devicePixelRatio || 1;
+      canvas.width = Math.round(width * ratio);
+      canvas.height = Math.round(height * ratio);
+      dirty = true;
+    }
+
+    function draw() {
+      context.setTransform(1, 0, 0, 1, 0, 0);
+      context.clearRect(0, 0, canvas.width, canvas.height);
+      if (!cursor || !image || gripX === null) {
+        return;
+      }
+      const pose = aim(cursor, gripX, height, press, glove);
+      const blur = Math.max(1, pose.lift * 0.35) + 5 * press;
+      context.setTransform(ratio, 0, 0, ratio, 0, 0);
+      context.shadowColor = `rgba(0, 0, 0, ${0.26 + 0.02 * press})`;
+      context.shadowBlur = 2 * blur * ratio;
+      context.shadowOffsetX = 0.6 * pose.lift * ratio;
+      context.shadowOffsetY = pose.lift * ratio;
+      context.translate(pose.grip.x, pose.grip.y);
+      context.rotate(pose.angle + Math.PI / 2);
+
+      const stickWidth = glove.stickWidth * pose.scale;
+      const shine = context.createLinearGradient(-stickWidth / 2, 0, stickWidth / 2, 0);
+      shine.addColorStop(0, '#000000');
+      shine.addColorStop(0.35, '#121214');
+      shine.addColorStop(0.55, '#3a3a3e');
+      shine.addColorStop(1, '#000000');
+      context.strokeStyle = shine;
+      context.lineWidth = stickWidth;
+      context.lineCap = 'round';
+      context.beginPath();
+      context.moveTo(0, 0);
+      context.lineTo(0, -pose.rodLength);
+      context.stroke();
+
+      context.drawImage(
+        image,
+        -glove.wrist.x * pose.scale,
+        -pose.rodLength - glove.wrist.y * pose.scale,
+        glove.width * pose.scale,
+        glove.height * pose.scale,
+      );
+    }
+
+    let last = performance.now();
+    let frameRequest = 0;
+    function frame(now: number) {
+      const elapsed = Math.min(64, now - last);
+      last = now;
+      if (cursor) {
+        const target = gripTarget(cursor.x, width);
+        gripX = gripX === null ? target : follow(gripX, target, gripFollowPerFrame, elapsed);
+        if (!held) {
+          press = press < 0.002 ? 0 : follow(press, 0, pressReleasePerFrame, elapsed);
+        }
+        if (dirty || press > 0 || Math.abs(target - gripX) > 0.3) {
+          draw();
+          dirty = false;
+        }
+      }
+      frameRequest = requestAnimationFrame(frame);
+    }
+
+    const block = (event: Event) => {
+      event.preventDefault();
+      event.stopImmediatePropagation();
+    };
+    for (const type of blockedEvents) {
+      host.addEventListener(type, block, { signal });
+    }
+    host.addEventListener('pointerdown', event => {
+      block(event);
+      if (event.button !== 0) {
+        return;
+      }
+      cursor = { x: event.clientX, y: event.clientY };
+      held = true;
+      press = 1;
+      dirty = true;
+      if (soundOn) {
+        sound.play();
+      }
+    }, { signal });
+    window.addEventListener('pointerup', event => {
+      if (event.button === 0) {
+        held = false;
+      }
+    }, { signal, capture: true });
+    window.addEventListener('pointermove', event => {
+      cursor = { x: event.clientX, y: event.clientY };
+      dirty = true;
+    }, { signal, capture: true, passive: true });
+    window.addEventListener('keydown', event => {
+      if (event.key === 'Escape') {
+        stop?.();
+      }
+    }, { signal, capture: true });
+    window.addEventListener('resize', resize, { signal });
+    window.addEventListener('pagehide', () => stop?.(), { signal });
+    document.addEventListener('fullscreenchange', () => {
+      host.hidePopover();
+      host.showPopover();
+    }, { signal });
+
+    handImage.then(bitmap => {
+      image = bitmap;
+      dirty = true;
+    });
+    resize();
+    frameRequest = requestAnimationFrame(frame);
+    report(true);
+
+    return () => {
+      controller.abort();
+      stopWatchingSettings();
+      cancelAnimationFrame(frameRequest);
+      sound.close();
+      host.remove();
+      report(false);
+    };
+  }
+
+  return () => {
+    if (stop) {
+      stop();
+      stop = null;
+    } else {
+      const end = start();
+      stop = () => {
+        end();
+        stop = null;
+      };
+    }
+  };
+}
+
+globalThis.dinkDonkToggle ??= createToggle();
+globalThis.dinkDonkToggle();
