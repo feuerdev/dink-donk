@@ -20,7 +20,6 @@ export const glove: HandImage = {
 };
 
 export const handFraction = 0.13;
-const minRodFraction = 0.05;
 const gripLeanFraction = 0.3;
 const gripDepthFraction = 0.12;
 const liftFraction = 0.06;
@@ -55,7 +54,7 @@ export function aim(cursor: Point, gripX: number, viewportHeight: number, press:
   const tipSide = (hand.tip.x - hand.wrist.x) * scale;
 
   const along = Math.sqrt(Math.max(0, reach * reach - tipSide * tipSide));
-  const rodLength = Math.max(minRodFraction * viewportHeight, along - handHeight);
+  const rodLength = Math.max(0, along - handHeight);
   const angle = aimAngle - Math.atan2(tipSide, rodLength + handHeight);
 
   return { grip, angle, rodLength, scale, lift: liftFraction * viewportHeight * (1 - 0.8 * press) };

@@ -11,9 +11,14 @@ const fixture = `<!doctype html>
 <button id="target">Click me</button>
 <button id="capture" style="left: 10px; top: 10px">Capture</button>
 <input id="field" style="position: absolute; left: 600px; top: 600px">
+<dialog id="modal"><button id="inside">Inside</button></dialog>
 <script>
   window.clicks = { button: 0, document: 0, shift: false };
   window.spaces = 0;
+  window.captured = 0;
+  window.insideClicks = 0;
+  document.addEventListener('pointerdown', () => window.captured++, true);
+  document.getElementById('inside').addEventListener('click', () => window.insideClicks++);
   document.getElementById('target').addEventListener('click', event => { window.clicks.button++; window.clicks.shift = event.shiftKey; });
   document.addEventListener('keydown', event => { if (event.code === 'Space') window.spaces++; });
   document.addEventListener('click', () => window.clicks.document++);
@@ -135,10 +140,12 @@ test('the shared tab shows the hand with its fingertip at the cursor', async () 
 });
 
 test('a click only taps: neither the button nor the page receives it', async () => {
+  await page.evaluate(() => { (window as unknown as { captured: number }).captured = 0; });
   await page.mouse.click(660, 420);
   await page.mouse.dblclick(660, 420);
   await page.mouse.click(660, 420, { button: 'right' });
   assert.deepEqual(await clicks(), { button: 0, document: 0, shift: false });
+  assert.equal(await page.evaluate(() => (window as unknown as { captured: number }).captured), 0);
 });
 
 test('Esc turns the hand off, clears the badge and clicks reach the page again', async () => {
@@ -241,4 +248,34 @@ test('the options page saves the hold key', async () => {
   assert.deepEqual(await worker.evaluate(() => chrome.storage.sync.get('holdKey')), { holdKey: 'Alt' });
   await options.selectOption('#hold-key', 'Shift');
   await options.close();
+});
+
+test('releasing Space after clicking into a text field drops back to tap mode', async () => {
+  await setHoldKey('Space');
+  await page.evaluate(() => (document.activeElement as HTMLElement).blur());
+  await turnOn();
+  await page.keyboard.down('Space');
+  await expectBadge('THRU');
+  await page.mouse.click(620, 610);
+  assert.equal(await page.evaluate(() => document.activeElement?.id), 'field');
+  await page.keyboard.up('Space');
+  await expectBadge('ON');
+  await page.keyboard.press('Escape');
+  await setHoldKey('Shift');
+});
+
+test('the hand stays on top of a modal dialog and taps never reach it', async () => {
+  await page.reload();
+  await turnOn();
+  await page.evaluate(() => (document.getElementById('modal') as HTMLDialogElement).showModal());
+  const box = (await page.locator('#inside').boundingBox())!;
+  const x = box.x + box.width / 2;
+  const y = box.y + box.height / 2;
+  await page.mouse.move(x, y);
+  await page.mouse.click(x, y);
+  assert.equal(await page.evaluate(() => (window as unknown as { insideClicks: number }).insideClicks), 0);
+  assert.equal(await page.evaluate(([x, y]) => document.elementFromPoint(x, y)?.localName, [x, y]), 'dink-donk');
+  await page.evaluate(() => (document.getElementById('modal') as HTMLDialogElement).close());
+  assert.equal(await page.evaluate(() => document.elementFromPoint(660, 420)?.localName), 'dink-donk');
+  await page.keyboard.press('Escape');
 });

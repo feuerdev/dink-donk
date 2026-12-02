@@ -31,3 +31,10 @@ test('the grip follows at the same pace regardless of frame rate', () => {
   const at30 = Array.from({ length: 3 }).reduce<number>(x => follow(x, 100, 0.08, 1000 / 30), 0);
   assert.ok(Math.abs(at60 - at30) < 1e-9);
 });
+
+test('the fingertip reaches the bottom-right corner of a narrow viewport', () => {
+  const cursor = { x: 620, y: 780 };
+  const pose = aim(cursor, gripTarget(cursor.x, 640), 800, 0, glove);
+  const tip = tipOf(pose, glove);
+  assert.ok(Math.hypot(tip.x - cursor.x, tip.y - cursor.y) < 0.5, `tip ${JSON.stringify(tip)}`);
+});

@@ -64,7 +64,7 @@ function createToggle(): () => void {
       }
       if (changes.holdKey !== undefined) {
         holdKey = changes.holdKey;
-        setThrough(false);
+        releaseHold();
       }
     });
 
@@ -76,8 +76,6 @@ function createToggle(): () => void {
     const canvas = document.createElement('canvas');
     canvas.style.cssText = 'display: block; width: 100%; height: 100%;';
     host.attachShadow({ mode: 'closed' }).append(canvas);
-    document.documentElement.append(host);
-    host.showPopover();
     const context = canvas.getContext('2d')!;
 
     let image: ImageBitmap | null = null;
@@ -90,6 +88,25 @@ function createToggle(): () => void {
     let height = 0;
     let ratio = 1;
     let through = false;
+    let spaceHeld = false;
+
+    function restack() {
+      const modals = document.querySelectorAll('dialog:modal');
+      const parent = modals[modals.length - 1] ?? document.documentElement;
+      if (host.parentElement === parent && host.matches(':popover-open')) {
+        return;
+      }
+      if (host.matches(':popover-open')) {
+        host.hidePopover();
+      }
+      parent.append(host);
+      host.showPopover();
+    }
+
+    function releaseHold() {
+      spaceHeld = false;
+      setThrough(false);
+    }
 
     function setThrough(next: boolean) {
       if (next === through) {
@@ -159,6 +176,9 @@ function createToggle(): () => void {
     function frame(now: number) {
       const elapsed = Math.min(64, now - last);
       last = now;
+      if (!host.isConnected) {
+        restack();
+      }
       if (cursor) {
         const target = gripTarget(cursor.x, width);
         gripX = gripX === null ? target : follow(gripX, target, gripFollowPerFrame, elapsed);
@@ -173,13 +193,6 @@ function createToggle(): () => void {
       frameRequest = requestAnimationFrame(frame);
     }
 
-    const block = (event: Event) => {
-      event.preventDefault();
-      event.stopImmediatePropagation();
-    };
-    for (const type of blockedEvents) {
-      host.addEventListener(type, block, { signal });
-    }
     window.addEventListener('pointerdown', event => {
       followModifier(event);
       if (event.button !== 0) {
@@ -193,6 +206,15 @@ function createToggle(): () => void {
         sound.play();
       }
     }, { signal, capture: true });
+    const block = (event: Event) => {
+      if (event.target === host) {
+        event.preventDefault();
+        event.stopImmediatePropagation();
+      }
+    };
+    for (const type of blockedEvents) {
+      window.addEventListener(type, block, { signal, capture: true });
+    }
     window.addEventListener('pointerup', event => {
       if (event.button === 0) {
         held = false;
@@ -208,41 +230,46 @@ function createToggle(): () => void {
         stop?.();
         return;
       }
-      if (holdKey === 'Space' && event.code === 'Space' && !isTyping(event)) {
+      if (holdKey === 'Space' && event.code === 'Space' && (spaceHeld || !isTyping(event))) {
         event.preventDefault();
         event.stopImmediatePropagation();
+        spaceHeld = true;
         setThrough(true);
         return;
       }
       followModifier(event);
     }, { signal, capture: true });
     window.addEventListener('keyup', event => {
-      if (holdKey === 'Space' && event.code === 'Space' && !isTyping(event)) {
+      if (spaceHeld && event.code === 'Space') {
         event.preventDefault();
         event.stopImmediatePropagation();
-        setThrough(false);
+        releaseHold();
         return;
       }
       followModifier(event);
     }, { signal, capture: true });
-    window.addEventListener('blur', () => setThrough(false), { signal });
+    window.addEventListener('blur', releaseHold, { signal });
     window.addEventListener('resize', resize, { signal });
     window.addEventListener('pagehide', () => stop?.(), { signal });
     document.addEventListener('fullscreenchange', () => {
       host.hidePopover();
-      host.showPopover();
+      restack();
     }, { signal });
+    const dialogs = new MutationObserver(restack);
+    dialogs.observe(document.documentElement, { subtree: true, attributeFilter: ['open'] });
 
     handImage.then(bitmap => {
       image = bitmap;
       dirty = true;
     });
+    restack();
     resize();
     frameRequest = requestAnimationFrame(frame);
     report('tap');
 
     return () => {
       controller.abort();
+      dialogs.disconnect();
       stopWatchingSettings();
       cancelAnimationFrame(frameRequest);
       sound.close();
