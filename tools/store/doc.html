@@ -1,0 +1,28 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>Release checklist</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=block">
+<style>
+  html, body { margin: 0; height: 100%; }
+  body { font-family: Inter, sans-serif; color: #1d1d21; background: #fbfaf7; }
+  main { max-width: 760px; margin: 0 auto; padding: 72px 40px; }
+  h1 { font-size: 40px; margin: 0 0 8px; }
+  .meta { color: #6b7380; margin: 0 0 36px; font-size: 17px; }
+  ul { list-style: none; padding: 0; margin: 0; display: grid; gap: 14px; }
+  li { display: flex; gap: 14px; align-items: center; font-size: 21px; background: #fff; border: 1px solid #e7e3df; border-radius: 12px; padding: 16px 20px; }
+  .box { width: 22px; height: 22px; border: 2px solid #b6bbc1; border-radius: 6px; flex: none; }
+  .done .box { background: #16a87a; border-color: #16a87a; }
+  .done span:last-child { color: #6b7380; text-decoration: line-through; }
+  .focus { border-color: #8754f2; box-shadow: 0 0 0 3px rgba(135, 84, 242, 0.15); }
+</style>
+<main>
+  <h1>Release checklist</h1>
+  <p class="meta">Version 2.4 · going out Thursday</p>
+  <ul>
+    <li class="done"><span class="box"></span><span>Freeze the release branch</span></li>
+    <li class="done"><span class="box"></span><span>Run the full test suite</span></li>
+    <li class="focus"><span class="box" id="tap"></span><span id="target">Update the screenshots in the docs</span></li>
+    <li><span class="box"></span><span>Write the changelog</span></li>
+    <li><span class="box"></span><span>Tag and publish</span></li>
+  </ul>
+</main>

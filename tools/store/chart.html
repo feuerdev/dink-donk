@@ -1,0 +1,31 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>Weekly signups</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=block">
+<style>
+  :root { --ink: #1d1d21; --muted: #6b7380; --bar: #c9d6f5; --accent: #2f86f0; }
+  html, body { margin: 0; height: 100%; }
+  body { font-family: Inter, sans-serif; color: var(--ink); background: #f6f7fb; display: grid; place-items: center; }
+  .slide { width: 1040px; height: 620px; background: #fff; border-radius: 20px; box-shadow: 0 20px 60px rgba(29, 29, 33, 0.1); padding: 48px 56px; box-sizing: border-box; display: flex; flex-direction: column; }
+  h1 { margin: 0; font-size: 34px; }
+  p { margin: 8px 0 0; color: var(--muted); font-size: 18px; }
+  .chart { flex: 1; display: flex; align-items: flex-end; gap: 28px; padding-top: 40px; }
+  .day { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 10px; height: 100%; justify-content: flex-end; }
+  .bar { width: 100%; background: var(--bar); border-radius: 10px 10px 4px 4px; }
+  .bar.top { background: var(--accent); }
+  .value { font-weight: 600; font-size: 16px; }
+  .label { color: var(--muted); font-size: 15px; }
+</style>
+<div class="slide">
+  <h1>Weekly signups</h1>
+  <p>New accounts per day, last week</p>
+  <div class="chart">
+    <div class="day"><span class="value">412</span><div class="bar" style="height: 41%"></div><span class="label">Mon</span></div>
+    <div class="day"><span class="value">468</span><div class="bar" style="height: 47%"></div><span class="label">Tue</span></div>
+    <div class="day"><span class="value">530</span><div class="bar" style="height: 53%"></div><span class="label">Wed</span></div>
+    <div class="day"><span class="value">905</span><div class="bar top" id="target" style="height: 90%"></div><span class="label">Thu</span></div>
+    <div class="day"><span class="value">611</span><div class="bar" style="height: 61%"></div><span class="label">Fri</span></div>
+    <div class="day"><span class="value">298</span><div class="bar" style="height: 30%"></div><span class="label">Sat</span></div>
+    <div class="day"><span class="value">265</span><div class="bar" style="height: 26%"></div><span class="label">Sun</span></div>
+  </div>
+</div>
