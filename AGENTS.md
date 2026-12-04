@@ -27,3 +27,7 @@ The PR description has a Verification section: the head commit, each command wit
 ## Releases
 
 A push to `main` that changes the `version` in [static/manifest.json](static/manifest.json) runs `npm run check` in GitHub Actions and publishes a release `v<version>` with the zip to load unpacked. To release, bump the version in a PR and merge it. A version that already has a release is skipped.
+
+## Store
+
+[store/LISTING.md](store/LISTING.md) holds the Chrome Web Store listing text and privacy answers. `npm run store` regenerates the store images in `store/` from the built extension on the demo pages in `tools/store/`. Rerun it after a change the hand or the options page shows, and look at every image.

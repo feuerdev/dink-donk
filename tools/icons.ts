@@ -15,8 +15,11 @@ const icons: Record<string, string> = await page.evaluate(async glove => {
     const canvas = document.createElement('canvas');
     canvas.width = canvas.height = size;
     const context = canvas.getContext('2d')!;
-    const scale = size / (bottom - top);
-    context.drawImage(image, (size - image.width * scale) / 2, -top * scale, image.width * scale, image.height * scale);
+    const padding = size === 128 ? 16 : 0;
+    const scale = (size - 2 * padding) / (bottom - top);
+    context.rect(padding, padding, size - 2 * padding, size - 2 * padding);
+    context.clip();
+    context.drawImage(image, (size - image.width * scale) / 2, padding - top * scale, image.width * scale, image.height * scale);
     out[size] = canvas.toDataURL('image/png').split(',')[1];
   }
   return out;
