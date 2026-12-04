@@ -24,7 +24,7 @@ How to use it
 • Press Esc, the shortcut or the icon again to turn it off. Reloading the page turns it off too.
 
 Privacy
-Dink Donk only gets access to the tab where you turn it on, and the hand turns off when you leave or reload that page. While the hand is on, Dink Donk reads your mouse position, clicks and key presses there only to move the hand, play the tap sound, let clicks through and turn off on Esc. It never stores or sends them, and has no server, no analytics and no tracking. Chrome syncs your two settings between your browsers when Chrome sync is on.
+Dink Donk only gets access to the tab where you turn it on. Reloading the page or opening another one turns the hand off. In web apps that change pages without reloading, the hand stays on until you turn it off. While the hand is on, Dink Donk reads your mouse position, clicks and key presses there only to move the hand, play the tap sound, let clicks through and turn off on Esc. It never stores or sends them, and has no server, no analytics and no tracking. Chrome syncs your two settings between your browsers when Chrome sync is on.
 
 The hand and its motion come from TinyHand by Kamran Ahmed (tinyhand.app), used under the MIT license. Dink Donk is open source: https://github.com/feuerdev/dink-donk
 ```

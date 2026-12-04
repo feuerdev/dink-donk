@@ -60,7 +60,7 @@ await options.evaluate(() => {
   document.body.style.zoom = '2.5';
 });
 const controls = await options.evaluate(() => {
-  const boxes = [...document.querySelectorAll('label')].map(label => {
+  const boxes = [...document.querySelectorAll('label, .note')].map(label => {
     const range = document.createRange();
     range.selectNodeContents(label);
     return range.getBoundingClientRect();
