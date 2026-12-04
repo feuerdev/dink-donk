@@ -10,7 +10,7 @@ Dink Donk has no server, no analytics and no tracking. It never sends what you d
 
 ## Permissions
 
-- `activeTab` and `scripting`: when you click the toolbar icon or press the shortcut, Chrome gives Dink Donk temporary access to the page in that tab, until you leave or reload it. Dink Donk uses it only to draw the hand there. It has no access to other tabs or sites.
+- `activeTab` and `scripting`: when you click the toolbar icon or press the shortcut, Chrome gives Dink Donk temporary access to that tab. Dink Donk uses it only to draw the hand there, and the hand turns off when you leave or reload the page. It has no access to other tabs or sites.
 - `storage`: saves the two settings and your agreement.
 
 ## Limited Use

@@ -24,7 +24,7 @@ How to use it
 • Press Esc, the shortcut or the icon again to turn it off. Reloading the page turns it off too.
 
 Privacy
-Dink Donk only gets access to the tab where you turn it on, until you leave or reload that page. It reads your mouse position, clicks and key presses there only to move the hand, and never stores or sends them. It has no server, no analytics and no tracking.
+Dink Donk only gets access to the tab where you turn it on, and the hand turns off when you leave or reload that page. While the hand is on, Dink Donk reads your mouse position, clicks and key presses there only to move the hand, play the tap sound, let clicks through and turn off on Esc. It never stores or sends them, and has no server, no analytics and no tracking. Chrome syncs your two settings between your browsers when Chrome sync is on.
 
 The hand and its motion come from TinyHand by Kamran Ahmed (tinyhand.app), used under the MIT license. Dink Donk is open source: https://github.com/feuerdev/dink-donk
 ```
@@ -67,11 +67,11 @@ Shows a pointing hand inside the current tab, so people watching a screen share 
   ```
 - `storage`:
   ```
-  Saves the user's two settings: whether the tap sound is on and which key lets clicks through.
+  Saves the user's two settings (whether the tap sound is on and which key lets clicks through), which Chrome syncs when Chrome sync is on, and remembers on this device that the user agreed to the welcome page.
   ```
 
 **Remote code:** No, I am not using remote code.
 
-**Data usage:** tick the user activity type (mouse position, clicks and key presses). Google requires disclosure even for data that is only processed locally. Dink Donk reads them in the tab to move the hand and never stores or sends them, and its welcome page asks for consent before the first use. Leave every other type unticked, and tick all three certifications.
+**Data usage:** tick the user activity type (mouse position, clicks and key presses). Google requires disclosure even for data that is only processed locally. Dink Donk reads them in the tab to move the hand, play the tap sound, let clicks through and turn off on Esc, and never stores or sends them, and its welcome page asks for consent before the first use. Leave every other type unticked, and tick all three certifications.
 
 **Privacy policy URL:** https://github.com/feuerdev/dink-donk/blob/main/PRIVACY.md

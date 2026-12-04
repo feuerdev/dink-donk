@@ -6,7 +6,7 @@ because Chrome only captures the page. Dink Donk draws its hand inside the page,
 watching the tab sees it.
 
 The hand, its motion and its geometry come from TinyHand by Kamran Ahmed, under the MIT
-license. See [LICENSE](LICENSE). Dink Donk sends nothing anywhere, see [PRIVACY.md](PRIVACY.md).
+license. See [LICENSE](LICENSE). Dink Donk never sends what you do in a page anywhere, see [PRIVACY.md](PRIVACY.md).
 
 ## Install
 
