@@ -6,7 +6,7 @@ because Chrome only captures the page. Dink Donk draws its hand inside the page,
 watching the tab sees it.
 
 The hand, its motion and its geometry come from TinyHand by Kamran Ahmed, under the MIT
-license. See [LICENSE](LICENSE). Dink Donk collects nothing, see [PRIVACY.md](PRIVACY.md).
+license. See [LICENSE](LICENSE). Dink Donk sends nothing anywhere, see [PRIVACY.md](PRIVACY.md).
 
 ## Install
 
@@ -16,7 +16,7 @@ Download `dink-donk-<version>.zip` from the [latest release](https://github.com/
 
 | | |
 |---|---|
-| Click the toolbar icon, or **Alt+Shift+D** | Turn the hand on or off in the current tab |
+| Click the toolbar icon, or **Alt+Shift+D** | Turn the hand on or off in the current tab. The first time, a page asks you to agree to what it reads |
 | Click | Tap (nothing underneath gets clicked) |
 | Hold **Space** while clicking | Click through to the page. The key can be changed in the options |
 | **Esc** | Turn the hand off |

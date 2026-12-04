@@ -1,16 +1,21 @@
 # Privacy policy
 
-Dink Donk collects no personal data and sends nothing anywhere. It has no server, no analytics and no tracking.
+Dink Donk has no server, no analytics and no tracking. It never sends what you do in a page anywhere.
 
 ## What it handles
 
-- **Mouse position and clicks in the current tab.** While the hand is on, Dink Donk reads where the mouse is and when you click, only to draw the hand and play the tap sound in that tab. This stays in the page. It is not stored or sent anywhere, and it stops when you turn the hand off.
-- **Your two settings.** Whether the tap sound is on and which key lets clicks through are saved with `chrome.storage.sync`, so Chrome can sync them between your own browsers. Nothing else is stored.
+- **Mouse position, clicks and key presses in the tab where you turn the hand on.** While the hand is on, Dink Donk reads them only to move the hand, play the tap sound, let clicks through while you hold the click-through key, and turn off when you press Esc. They stay in that page, are never stored or sent anywhere, and stop being read when you turn the hand off.
+- **Your two settings.** Whether the tap sound is on and which key lets clicks through are saved with `chrome.storage.sync`. When Chrome sync is on, Chrome syncs them between your own browsers through your Google account.
+- **That you agreed to this.** The first time you turn the hand on, Dink Donk asks you to agree to the above and remembers your answer on this device.
 
 ## Permissions
 
-- `activeTab` and `scripting`: when you click the toolbar icon or press the shortcut, Dink Donk draws the hand in that one tab. It has no access to other tabs or sites.
-- `storage`: saves the two settings above.
+- `activeTab` and `scripting`: when you click the toolbar icon or press the shortcut, Chrome gives Dink Donk temporary access to the page in that tab, until you leave or reload it. Dink Donk uses it only to draw the hand there. It has no access to other tabs or sites.
+- `storage`: saves the two settings and your agreement.
+
+## Limited Use
+
+The use of information received by Dink Donk adheres to the [Chrome Web Store User Data Policy](https://developer.chrome.com/docs/webstore/program-policies/user-data-faq), including the [Limited Use](https://developer.chrome.com/docs/webstore/program-policies/limited-use) requirements.
 
 ## Contact
 

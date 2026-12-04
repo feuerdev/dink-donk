@@ -18,13 +18,13 @@ Upload `dink-donk-v<version>.zip` from the [latest release](https://github.com/f
 Dink Donk puts a small hand on a stick into the page, so it points at things in a tab you share in a video call. Pointer apps that draw on top of your screen don't show up when you share a single tab. Dink Donk draws inside the page, so everyone watching sees the hand, and it also shows when you share the whole window or screen.
 
 How to use it
-• Click the Dink Donk icon or press Alt+Shift+D to turn the hand on in the current tab.
+• Click the Dink Donk icon or press Alt+Shift+D to turn the hand on in the current tab. The first time, Dink Donk tells you what it reads and asks you to agree.
 • Move the mouse and the hand follows on its stick. A click taps: the hand dips with a small sound, and nothing on the page gets clicked.
 • Hold Space to click through to the page while the hand stays on. You can pick Shift, Option/Alt or Cmd/Win instead in the options.
 • Press Esc, the shortcut or the icon again to turn it off. Reloading the page turns it off too.
 
 Privacy
-Dink Donk only runs in the tab where you turn it on and needs no access to your sites. It collects nothing and has no server.
+Dink Donk only gets access to the tab where you turn it on, until you leave or reload that page. It reads your mouse position, clicks and key presses there only to move the hand, and never stores or sends them. It has no server, no analytics and no tracking.
 
 The hand and its motion come from TinyHand by Kamran Ahmed (tinyhand.app), used under the MIT license. Dink Donk is open source: https://github.com/feuerdev/dink-donk
 ```
@@ -72,6 +72,6 @@ Shows a pointing hand inside the current tab, so people watching a screen share 
 
 **Remote code:** No, I am not using remote code.
 
-**Data usage:** tick the user activity type (mouse position and clicks). Google requires disclosure even for data that is only processed locally. Dink Donk reads the mouse position and clicks in the tab to draw the hand and never stores or sends them. Leave every other type unticked, and tick all three certifications.
+**Data usage:** tick the user activity type (mouse position, clicks and key presses). Google requires disclosure even for data that is only processed locally. Dink Donk reads them in the tab to move the hand and never stores or sends them, and its welcome page asks for consent before the first use. Leave every other type unticked, and tick all three certifications.
 
 **Privacy policy URL:** https://github.com/feuerdev/dink-donk/blob/main/PRIVACY.md

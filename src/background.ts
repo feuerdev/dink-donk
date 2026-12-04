@@ -1,3 +1,4 @@
+import { hasConsented, toggleHand } from './consent.ts';
 import type { Mode, PointerState } from './messages.ts';
 
 const badges: Record<Mode, { text: string; color: string }> = {
@@ -10,8 +11,12 @@ chrome.action.onClicked.addListener(async tab => {
   if (tab.id === undefined) {
     return;
   }
+  if (!(await hasConsented())) {
+    await chrome.tabs.create({ url: `welcome.html?tab=${tab.id}`, index: tab.index + 1 });
+    return;
+  }
   try {
-    await chrome.scripting.executeScript({ target: { tabId: tab.id }, files: ['content.js'] });
+    await toggleHand(tab.id);
   } catch {
     await chrome.action.setBadgeText({ tabId: tab.id, text: '' });
   }

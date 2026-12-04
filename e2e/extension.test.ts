@@ -119,6 +119,21 @@ async function grabFrame() {
   });
 }
 
+test('the first click asks for consent, and agreeing turns the hand on in the original tab', async () => {
+  const opened = context.waitForEvent('page');
+  await clickToolbarIcon();
+  const welcome = await opened;
+  await welcome.waitForLoadState();
+  assert.equal(await overlayShown(), false);
+  const closed = welcome.waitForEvent('close');
+  await welcome.click('#agree');
+  await closed;
+  await page.waitForFunction(() => document.querySelector('dink-donk') !== null);
+  await expectBadge('ON');
+  await page.keyboard.press('Escape');
+  await expectBadge('');
+});
+
 test('the toolbar icon turns the hand on and the badge says ON', async () => {
   await page.click('#capture');
   await page.waitForFunction(() => 'stream' in window);

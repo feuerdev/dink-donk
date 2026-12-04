@@ -16,6 +16,7 @@ await context.route('http://store.local/**', route =>
 );
 const worker = context.serviceWorkers()[0] ?? (await context.waitForEvent('serviceworker'));
 const extensionId = new URL(worker.url()).host;
+await worker.evaluate(() => chrome.storage.local.set({ consented: true }));
 
 async function turnOn(page: Page) {
   const cdp = await context.browser()!.newBrowserCDPSession();
