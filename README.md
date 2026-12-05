@@ -10,7 +10,7 @@ license. See [LICENSE](LICENSE). Dink Donk never sends what you do in a page any
 
 ## Install
 
-Download `dink-donk-<version>.zip` from the [latest release](https://github.com/feuerdev/dink-donk/releases/latest) and unzip it. Open `chrome://extensions`, turn on Developer mode, click **Load unpacked** and choose the unzipped folder.
+Install Dink Donk from the [Chrome Web Store](https://chromewebstore.google.com/detail/dink-donk/fdkmbbggcfjnficnhghjndiabpjdckka).
 
 ## Use
 
